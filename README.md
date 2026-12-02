@@ -143,3 +143,104 @@ By completing these exercises, I practised:
 - TypeScript (reference implementation)
 - Git and GitHub
 - Visual Studio Code
+
+
+# Week 3 Day 13 – Pytest Automated Testing
+
+## 1. Project Overview
+
+This project contains Python automated testing exercises using pytest and the Requests library. The exercises cover pytest fundamentals, profile validation, API testing, cart operations, cart cleanup and shop database data testing using the Practice Software Testing Toolshop application.
+
+## 2. Requirements
+
+- Python 3 installed.
+- A virtual environment.
+- pytest.
+- Requests library.
+- Internet connection to access the Toolshop API.
+
+## 3. Installing Dependencies
+
+Activate the virtual environment from the project root:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install the required packages:
+
+```powershell
+pip install pytest requests
+```
+
+## 4. Running the Tests
+
+Run all tests:
+
+```powershell
+pytest -v
+```
+
+The `-v` option displays individual test names and their execution results.
+
+Run a specific test file:
+
+```powershell
+pytest tests/test_pytest_basics.py -v
+```
+
+```powershell
+pytest tests/test_profile_validator.py -v
+```
+
+```powershell
+pytest tests/test_api.py -v
+```
+
+```powershell
+pytest tests/test_cart.py -v
+```
+
+```powershell
+pytest tests/test_shop_data.py -v
+```
+
+## 5. Test File Descriptions
+
+| File | Description |
+|---|---|
+| `test_pytest_basics.py` | Practises pytest fundamentals, including equality and inequality assertions, membership checks, approximate comparisons, exception testing with `pytest.raises`, and parametrized tests. |
+| `test_profile_validator.py` | Tests profile validation using different input values to check how the validator handles profile information. |
+| `test_api.py` | Contains the first API testing exercise of Day 13. It practises sending API requests and checking the returned responses using pytest. |
+| `test_cart.py` | Tests cart creation, retrieving products from the API, adding products to a cart, handling missing quantity validation and verifying cart cleanup. |
+| `test_shop_data.py` | Tests shop database data by checking the retrieved shop information against expected conditions. |
+
+## 6. Supporting Files
+
+### `conftest.py`
+
+Contains shared pytest fixtures used by the automated tests. The cart fixture creates a cart before a test runs and uses `yield` to provide the cart ID to the test. Code after `yield` performs cleanup by deleting the cart after the test finishes, including when the test fails.
+
+### `request.py`
+
+Contains a standalone API request script that sends a GET request to:
+
+`https://api.practicesoftwaretesting.com/products`
+
+It uses the Requests library to retrieve the products response and prints the HTTP status code and total number of products returned.
+
+Run the script using:
+
+```powershell
+python tests/request.py
+```
+
+## 7. Cart Cleanup Verification
+
+The cart tests demonstrate that pytest fixture cleanup executes even when a test fails.
+
+To verify this behaviour, one test was intentionally modified to fail. The cart ID was printed during execution and used to check whether the cart still existed after the failure.
+
+A GET request to the cart endpoint returned `404 Not Found`, confirming that the cleanup code had successfully deleted the cart.
+
+The intentional failure was part of the cleanup verification exercise and was not intended to remain in the final test implementation.
