@@ -244,3 +244,39 @@ To verify this behaviour, one test was intentionally modified to fail. The cart 
 A GET request to the cart endpoint returned `404 Not Found`, confirming that the cleanup code had successfully deleted the cart.
 
 The intentional failure was part of the cleanup verification exercise and was not intended to remain in the final test implementation.
+
+## Running the Test Suites
+
+This project separates the chatbot's regression tests from the experimental tests.
+
+### 1. Regression Tests
+
+The `tests/` directory contains regression tests for the support agent. These tests check whether the agent:
+- Produces the expected final response to customer requests.
+- Calls the correct tools when handling requests.
+- Uses the correct arguments when calling tools.
+- Follows the expected behaviour for cancellations, refunds and order-related queries.
+
+Run the regression test suite from the project root:
+
+```bash
+pytest
+```
+
+Pytest automatically discovers and runs the tests inside `tests/`.
+
+### 2. Experimental Tests
+
+The `experiments/` directory contains today's chatbot rule-checking experiments. These tests evaluate whether the chatbot's responses match expected labels and whether the rule-based checks identify the expected behaviour.
+
+Run the experiments separately using:
+
+```bash
+pytest experiments/
+```
+
+### Important
+
+- `pytest` runs the regression tests in `tests/`.
+- `pytest experiments/` runs the experimental tests in `experiments/`.
+- The two commands allow the regression suite and experiments to be executed independently.
