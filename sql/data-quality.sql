@@ -9,9 +9,8 @@ LEFT JOIN customers c
     ON o.customer_id = c.id
 WHERE c.id IS NULL;
 
-
 -- RULE 2: No two customers share an email address.
--- Find all customer records involved in duplicate email addresses.
+-- Find all customer records involved in duplicate non-NULL email addresses.
 
 SELECT
     c.id AS customer_id,
@@ -21,12 +20,12 @@ FROM customers c
 JOIN (
     SELECT email
     FROM customers
+    WHERE email IS NOT NULL
     GROUP BY email
     HAVING COUNT(*) > 1
 ) duplicates
     ON c.email = duplicates.email
 ORDER BY c.email, c.id;
-
 
 -- RULE 3: Every order item has a quantity of at least 1.
 -- Find order items with zero or negative quantities.
