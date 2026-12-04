@@ -280,3 +280,161 @@ pytest experiments/
 - `pytest` runs the regression tests in `tests/`.
 - `pytest experiments/` runs the experimental tests in `experiments/`.
 - The two commands allow the regression suite and experiments to be executed independently.
+
+## Day 15 Capstone: API and Database Testing
+
+### Selected testing areas
+
+I selected the Toolshop API and Shop Database to test API functionality and database integrity.
+
+### 1. Toolshop API Tests
+
+File: `tests/test_capstone_api.py`
+
+This file contains two tests:
+
+- **Complete cart workflow:** Creates a cart, retrieves an available product, adds the product with a quantity of 2, retrieves the cart, and verifies that the product and quantity were saved correctly.
+- **Delete cart:** Creates a cart, deletes it, and verifies that retrieving the deleted cart returns HTTP 404.
+
+Both API tests create their own test data and clean up after execution.
+
+### 2. Shop Database Tests
+
+File: `tests/test_capstone_database.py`
+
+This file contains two read-only database integrity tests:
+
+- **Order-customer relationship:** Checks that every order references an existing customer.
+- **Unique customer emails:** Checks that no two customers share the same non-null email address.
+
+### Database findings
+
+Both database tests detected integrity violations in the supplied database:
+
+- Three orders (IDs 1, 24 and 48) reference customer IDs that do not exist (9003, 9002 and 9001).
+- Four customer records (IDs 10, 29, 6 and 22) are involved in two duplicate email groups.
+
+### Running the capstone tests
+
+Run the API and database capstone tests using:
+
+```bash
+pytest -v tests/test_capstone_api.py tests/test_capstone_database.py
+```
+
+The API tests passed during local execution. The database tests failed because they detected the integrity violations described above.
+
+## Day 15 Capstone – Test Suite and Failure Review
+
+### 1. Running the Tests
+
+This project uses `pytest` to execute the automated test suite.
+
+First, activate the virtual environment from the project root:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Run all tests:
+
+```powershell
+pytest -v
+```
+
+Run all tests and display the reasons for expected failures:
+
+```powershell
+pytest -rx
+```
+
+Run an individual test file:
+
+```powershell
+pytest -v tests/test_agent.py
+pytest -v tests/test_capstone_api.py
+pytest -v tests/test_capstone_database.py
+```
+
+### 2. Test File Coverage
+
+The `tests/` directory contains the regression tests and capstone tests.
+
+| File | What is tested |
+|---|---|
+| `test_agent.py` | Tests the support agent through `run_agent()`. It checks the exact tools called and their order, the arguments passed to each tool, the final order statuses, and whether the number of tool calls stays within the expected limit. The test cases cover cancelling order 1001, refunding order 2001, cancelling order 2002, and checking the status of order 1003. |
+| `test_api.py` | Contains the existing API regression check. |
+| `test_capstone_api.py` | Tests the complete cart workflow: creating a cart, retrieving a product, adding the product with quantity 2, retrieving the cart and checking its product ID and quantity. It also tests deleting a cart and confirming that retrieving the deleted cart returns HTTP 404. |
+| `test_capstone_database.py` | Tests two selected database integrity rules. Rule 1 checks that every order references an existing customer. Rule 2 checks that no two customers share a non-NULL email address. |
+| `test_cart.py` | Contains the existing cart regression tests. |
+| `test_profile_validator.py` | Tests the profile validator against its existing validation cases. |
+| `test_pytest_basics.py` | Demonstrates pytest assertions, testing a function that adds numbers, checking that division by zero raises a `ValueError`, and parameterized tests for identifying prime numbers. |
+| `test_setup.py` | Checks the existing project test setup. |
+| `test_shop_data.py` | Contains the existing shop database regression checks for orders referencing valid customers and customers having unique non-NULL email addresses. |
+
+The chatbot experiment is kept separately in `experiments/test_chatbot_rules.py`, rather than being included in the normal `tests/` regression suite.
+
+### 3. Failure Classification and Actions
+
+The initial full test run collected 41 tests and reported 16 failures. Each failure was reviewed and assigned to one of the required categories.
+
+| Failure | Classification | Evidence and reason | Action taken |
+|---|---|---|---|
+| `test_is_prime[2-True]` | Mistake in own test/code | The function returned `None` for 2 because `return True` was incorrectly indented inside the loop. | Moved `return True` outside the loop. |
+| `test_is_prime[3-True]` | Mistake in own test/code | The same indentation error caused the function to return `None` for 3. | Fixed with the same indentation correction. |
+| `test_is_prime[25-False]` | Mistake in own test/code | The function returned `True` after checking only the first possible divisor instead of checking all divisors up to the square root. | Moved `return True` outside the loop. |
+| Agent: cancel order 2002 | Known defect in system under test | The agent called `issue_refund` even though the request was to cancel the order. The order changed from `delivered` to `refunded`. | Marked affected tests as strict expected failures. |
+| Agent: status of order 1003 | Known defect in system under test | The agent called `cancel_order` during a status enquiry. The order changed from `pending` to `cancelled`. | Marked affected tests as strict expected failures. |
+| Agent: refund order 2001 | Known defect in system under test | The expected refund amount was numeric `80.0`, but the observed argument was the string `"80"`. | Marked the affected argument test as a strict expected failure. |
+| Database: orders without customers | Known defect in database | The integrity query found three orders referencing nonexistent customer IDs: order 1 → 9003, order 24 → 9002, and order 48 → 9001. | Marked the affected database tests as strict expected failures. |
+| Database: duplicate customer emails | Known defect in database | The integrity query found two duplicate email groups involving four customer records: `faraji.bello@example.com` and `neema.achola@example.com`. | Marked the affected database tests as strict expected failures. |
+
+No failing test was deleted or had its assertion weakened.
+
+No failing experiment was identified in `tests/` during this review. The chatbot experiment was already located in `experiments/`.
+
+### 4. Expected Failures and `strict=True`
+
+Known defects in the support agent and shop database are marked using:
+
+```python
+@pytest.mark.xfail(
+    strict=True,
+    reason="Description of the known defect and the evidence used to identify it."
+)
+```
+
+The `strict=True` setting is important because it makes an unexpected pass (`XPASS`) count as a test failure.
+
+For example, if the agent is corrected and the order 2002 cancellation test starts passing, pytest will report an `XPASS(strict)` failure. This alerts the team that the known-defect marker needs to be reviewed and removed.
+
+Without strict mode, an unexpected pass could go unnoticed, leaving an outdated expected-failure marker in the test suite.
+
+The expected-failure markers do not change the original test assertions. They document known failures while allowing the rest of the suite to run.
+
+### 5. Latest Full Test Execution
+
+Command executed:
+
+```powershell
+pytest -rx
+```
+
+Environment:
+- Python 3.13.0
+- pytest 8.4.2
+- Windows
+- Project virtual environment activated
+
+Observed result:
+
+| Result | Count |
+|---|---:|
+| Passed | 28 |
+| Expected failures | 13 |
+| Unexpected failures | 0 |
+| Total collected | 41 |
+
+The 13 expected failures are repeated checks of five underlying defect types: three agent defects and two database integrity defects. They do not represent 13 separate underlying defects.
+
+The full suite completed successfully with no unexpected failures.

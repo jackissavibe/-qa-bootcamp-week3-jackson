@@ -1,4 +1,15 @@
 
+import pytest
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Known database defect: three orders reference nonexistent customers "
+        "(order 1 -> 9003, order 24 -> 9002, order 48 -> 9001). "
+        "Confirmed by running the integrity query against the original database."
+    ),
+)
 def test_every_order_has_a_customer(db):
     query = """
         SELECT o.id AS order_id, o.customer_id
@@ -15,6 +26,15 @@ def test_every_order_has_a_customer(db):
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Known database defect: four customer records contain duplicate "
+        "non-NULL emails in two groups: faraji.bello@example.com and "
+        "neema.achola@example.com. Confirmed by running the integrity query "
+        "against the original database."
+    ),
+)
 def test_no_customers_share_an_email(db):
     query = """
         SELECT c.id AS customer_id, c.name, c.email
@@ -22,6 +42,7 @@ def test_no_customers_share_an_email(db):
         JOIN (
             SELECT email
             FROM customers
+            WHERE email IS NOT NULL
             GROUP BY email
             HAVING COUNT(*) > 1
         ) duplicates ON c.email = duplicates.email
