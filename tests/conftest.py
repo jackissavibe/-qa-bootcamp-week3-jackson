@@ -12,7 +12,7 @@ def cart():
         timeout=10
     )
 
-    assert response.status_code in (200, 201)
+    assert response.status_code  == 201
 
     cart_id = response.json()["id"]
 
@@ -25,7 +25,7 @@ def cart():
         timeout=10
     )
 
-    assert cleanup_response.status_code in (200, 204)
+    assert cleanup_response.status_code  == 204
 
 import sqlite3
 from pathlib import Path
