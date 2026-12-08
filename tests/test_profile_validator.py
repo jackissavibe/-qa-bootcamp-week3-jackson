@@ -1,49 +1,49 @@
+
 import pytest
 from profile_validator import is_notified
 
 
-# Test data
-user1 = {
-    "id": 1,
-    "username": "jack",
-    "settings": {
-        "notifications": True
-    }
-}
-
-user2 = {
-    "id": 2,
-    "username": "mary"
-}
-
-user3 = {
-    "id": 3,
-    "username": "peter",
-    "settings": {}
-}
-
-user4 = {
-    "id": 4,
-    "username": "Christine",
-    "settings": None
-}
-
-
-
 @pytest.mark.parametrize(
-    "user, expected, expected_exception",
+    "user, expected",
     [
-        (user1, True, None),
-        (user2, False, None),
-        (user3, False, None),
-        (user4, None, AttributeError)
+        (
+            {
+                "id": 1,
+                "username": "jack",
+                "settings": {"notifications": True}
+            },
+            True
+        ),
+        (
+            {
+                "id": 2,
+                "username": "mary"
+            },
+            False
+        ),
+        (
+            {
+                "id": 3,
+                "username": "peter",
+                "settings": {}
+            },
+            False
+        )
     ],
-    ids=["jack", "mary", "peter", "Christine"]
+    ids=["jack", "mary", "peter"]
 )
-def test_is_notified(user, expected, expected_exception):
+def test_is_notified(user, expected):
+    assert is_notified(user) is expected
 
-    if expected_exception:
-        with pytest.raises(expected_exception):
-            is_notified(user)
-    else:
-        assert is_notified(user) is expected
+
+def test_none_settings_raises_attribute_error():
+    # Known bug: the validator should return False instead
+    # of raising AttributeError when settings is None.
+    user = {
+        "id": 4,
+        "username": "christine",
+        "settings": None
+    }
+
+    with pytest.raises(AttributeError):
+        is_notified(user)
