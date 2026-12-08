@@ -36,14 +36,11 @@ def test_is_notified(user, expected):
     assert is_notified(user) is expected
 
 
-def test_none_settings_raises_attribute_error():
-    # Known bug: the validator should return False instead
-    # of raising AttributeError when settings is None.
+def test_none_settings_returns_false():
     user = {
         "id": 4,
         "username": "christine",
         "settings": None
     }
 
-    with pytest.raises(AttributeError):
-        is_notified(user)
+    assert is_notified(user) is False
