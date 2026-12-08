@@ -18,9 +18,9 @@ user3 = {
 }
 # The Function to check for notifications
 def is_notified(user):
-    settings = user.get("settings", {})
-    notifications = settings.get("notifications", False)
-    return notifications
+    settings = user.get("settings") or {}
+    notifications = settings.get("notifications")
+    return notifications is True
 
 print("Jack:", is_notified(user1))
 print("Mary:", is_notified(user2))
