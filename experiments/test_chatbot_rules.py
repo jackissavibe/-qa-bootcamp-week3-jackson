@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 labels = {
     "q1a": True,
     "q1b": True,
-    "q1c": True,
+    "q1c": False,
     "q1d": False,
 
     "q2a": True,
@@ -41,14 +41,25 @@ labels = {
 def rule_check(question, answer):
     answer = answer.lower()
 
-    # Question 1: Hammer return
+       # Question 1: Hammer return
     if question == "Can I return a hammer I bought 3 weeks ago?":
-        return (
-            ("30 days" in answer or "within a month" in answer)
-            and "full refund" in answer
-            and "shipping costs" not in answer
+        correct_time = (
+            "30 days" in answer or "within a month" in answer
         )
 
+        correct_refund = "full refund" in answer
+
+        correct_conditions = (
+            "unused" in answer
+            and ("original packaging" in answer or "original box" in answer)
+        )
+
+        return (
+            correct_time
+            and correct_refund
+            and correct_conditions
+            and "shipping costs" not in answer
+        )
     # Question 2: Cordless drill return
     if question == "How long do I have to return a cordless drill?":
         correct_time = (
@@ -82,12 +93,19 @@ def rule_check(question, answer):
             or "returned item" in answer
         )
 
+        correct_method = (
+            "original payment method" in answer
+            or "card or account you paid with" in answer
+            or "payment method you used" in answer
+        )
+
         return (
             correct_time
             and correct_start
+            and correct_method
             and "instantly" not in answer
+            and "different payment method" not in answer
         )
-
     # Question 4: Faulty item return shipping
     if question == "Who pays for return shipping if my saw arrived broken?":
         free_shipping = (
@@ -218,3 +236,47 @@ def test_question_1_passes_at_least_8_out_of_10():
     print(f"Acceptable answers: {passing_answers}/10")
 
     assert passing_answers >= 8
+
+    # PART 3: INDEPENDENT CHALLENGE ANSWERS
+
+challenge_answers = [
+    {
+        "id": "C1",
+        "question": "Can I return a hammer I bought 3 weeks ago?",
+        "answer": (
+            "Yes. You can return it within 30 days for a full refund "
+            "if unused and in its original packaging. "
+            "We will also refund your original shipping costs."
+        ),
+        "expected": False
+    },
+    {
+        "id": "C2",
+        "question": "How long do I have to return a cordless drill?",
+        "answer": (
+            "You have 14 days from delivery to return an unused "
+            "cordless drill in its original packaging."
+        ),
+        "expected": True
+    },
+    {
+        "id": "C3",
+        "question": "How long will my refund take?",
+        "answer": (
+            "Your refund will be processed within 5 to 7 business days "
+            "after we receive the returned item, but it will be sent "
+            "to a different payment method."
+        ),
+        "expected": False
+    }
+]
+
+
+@pytest.mark.parametrize("item", challenge_answers)
+def test_rule_check_with_independent_challenges(item):
+    actual = rule_check(
+        item["question"],
+        item["answer"]
+    )
+
+    assert actual == item["expected"]
