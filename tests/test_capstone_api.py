@@ -1,10 +1,12 @@
 
+import pytest
 import requests
 
 API = "https://api.practicesoftwaretesting.com"
 
 
-def test_complete_cart_workflow(cart):
+@pytest.mark.parametrize("quantity", [1, 2, 5])
+def test_complete_cart_workflow(cart, quantity):
     # Get available products
     products_response = requests.get(
         f"{API}/products",
@@ -21,7 +23,7 @@ def test_complete_cart_workflow(cart):
         f"{API}/carts/{cart}",
         json={
             "product_id": product_id,
-            "quantity": 2
+            "quantity": quantity
         },
         timeout=10
     )
@@ -45,7 +47,7 @@ def test_complete_cart_workflow(cart):
     # Verify the correct product and quantity were stored
     assert any(
         item["product_id"] == product_id
-        and item["quantity"] == 2
+        and item["quantity"] == quantity
         for item in cart_data["cart_items"]
     )
 
