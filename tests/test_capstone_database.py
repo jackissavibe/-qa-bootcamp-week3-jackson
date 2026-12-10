@@ -56,3 +56,31 @@ def test_customer_emails_are_unique(db):
         f"Found {len(violations)} customer records with duplicate emails: "
         f"{violations}"
     )
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+    "Known database defect: two orders (11 and 36) have no "
+    "matching order_items records. Confirmed by running "
+    "the integrity query against the original database."
+)
+)
+def test_capstone_every_order_has_at_least_one_item(db):
+    query = """
+        SELECT
+            o.id AS order_id,
+            o.customer_id,
+            o.status,
+            o.total
+        FROM orders o
+        LEFT JOIN order_items oi
+            ON o.id = oi.order_id
+        WHERE oi.id IS NULL;
+    """
+
+    violations = db.execute(query).fetchall()
+
+    assert violations == [], (
+        f"Found {len(violations)} orders without items: "
+        f"{violations}"
+    )
